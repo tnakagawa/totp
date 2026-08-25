@@ -4,7 +4,6 @@ window.addEventListener("load", () => {
   const accountList = document.getElementById("account-list");
   const accountForm = document.getElementById("account-form");
   const otpAuthUri = document.getElementById("otpauth-uri");
-  const uriError = document.getElementById("uri-error");
   const offsetInput = document.getElementById("offset");
   const timeLabel = document.getElementById("time");
   const accountModal = bootstrap.Modal.getOrCreateInstance(
@@ -14,12 +13,17 @@ window.addEventListener("load", () => {
     document.getElementById("delete-modal"),
   );
   const deleteAccountName = document.getElementById("delete-account-name");
+  const infoModal = bootstrap.Modal.getOrCreateInstance(
+    document.getElementById("info-modal"),
+  );
+  const infoModalMessage = document.getElementById("info-modal-message");
   const copyToast = bootstrap.Toast.getOrCreateInstance(
     document.getElementById("copy-toast"),
   );
   const qrStatus = document.getElementById("qr-status");
   const qrImageInput = document.getElementById("qr-image-input");
   const qrDropZone = document.getElementById("qr-drop-zone");
+  const importAccountsInput = document.getElementById("import-accounts-input");
   const qrCanvas = document.createElement("canvas");
   const qrContext = qrCanvas.getContext("2d", { willReadFrequently: true });
   let deleteIndex = -1;
@@ -86,6 +90,11 @@ window.addEventListener("load", () => {
     } catch (error) {
       console.warn("[LocalStorage] アカウントの保存に失敗しました", error);
     }
+  }
+
+  function showInfo(message) {
+    infoModalMessage.textContent = message;
+    infoModal.show();
   }
 
   async function copyText(text) {
@@ -221,7 +230,6 @@ window.addEventListener("load", () => {
       console.error("[QR画像] 画像QRの解析に失敗しました", {
         name: error?.name,
         message: error?.message,
-        elapsedMs: Math.round(performance.now() - startedAt),
       });
       qrStatus.textContent = "画像QRの読み込みに失敗しました";
     } finally {
@@ -261,6 +269,92 @@ window.addEventListener("load", () => {
     );
   }
 
+  function exportAccounts() {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    const timestamp = [
+      now.getFullYear(),
+      pad(now.getMonth() + 1),
+      pad(now.getDate()),
+      pad(now.getHours()),
+      pad(now.getMinutes()),
+      pad(now.getSeconds()),
+    ].join("");
+    const data = JSON.stringify(
+      accounts.map((account) => account.uri),
+      null,
+      2,
+    );
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `totp-accounts-${timestamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function importAccountsFromText(text) {
+    const trimmedText = text.trim();
+    if (!trimmedText) {
+      showInfo("インポートするデータがありません。");
+      return;
+    }
+
+    const normalizedText = trimmedText.replace(/^\uFEFF/, "");
+
+    const parsedInput = (() => {
+      try {
+        const parsed = JSON.parse(normalizedText);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .filter((item) => typeof item === "string")
+            .map((item) => item.trim())
+            .filter(Boolean);
+        }
+        if (typeof parsed === "string") {
+          return [parsed.trim()].filter(Boolean);
+        }
+      } catch {
+        // Ignore and fall back to raw URI extraction.
+      }
+
+      const extractedUris = [
+        ...normalizedText.matchAll(/otpauth:\/\/[^\s"'<>]+/gi),
+      ].map((match) => match[0]);
+      if (extractedUris.length) return extractedUris;
+
+      return normalizedText
+        .split(/\r?\n/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+    })();
+
+    const seen = new Set(accounts.map((account) => account.uri));
+    const validUris = parsedInput.filter(
+      (item) => typeof item === "string" && parseAccountUri(item),
+    );
+    const uniqueUris = validUris.filter((uri) => {
+      if (seen.has(uri)) return false;
+      seen.add(uri);
+      return true;
+    });
+
+    if (!uniqueUris.length) {
+      showInfo(
+        "インポート可能なotpauth URIが見つかりませんでした。JSONまたはotpauth URIの一覧を入力してください。",
+      );
+      return;
+    }
+
+    accounts.push(...uniqueUris.map((uri) => ({ uri })));
+    saveAccounts();
+    renderAccounts();
+    showInfo(`${uniqueUris.length}件のアカウントをインポートしました。`);
+  }
+
   accountForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const uri = otpAuthUri.value.trim();
@@ -280,6 +374,27 @@ window.addEventListener("load", () => {
     otpAuthUri.value = "";
     otpAuthUri.classList.remove("is-invalid");
     accountModal.show();
+  });
+  document.getElementById("export-accounts").addEventListener("click", () => {
+    exportAccounts();
+  });
+  document.getElementById("import-accounts").addEventListener("click", () => {
+    importAccountsInput.click();
+  });
+  importAccountsInput.addEventListener("change", async () => {
+    const file = importAccountsInput.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      await importAccountsFromText(text);
+    } catch (error) {
+      console.error("[Import] アカウントのインポートに失敗しました", error);
+      showInfo(
+        "インポートに失敗しました。JSONまたはotpauth URIの一覧を確認してください。",
+      );
+    } finally {
+      importAccountsInput.value = "";
+    }
   });
   document.getElementById("clear-form").addEventListener("click", () => {
     otpAuthUri.value = "";
