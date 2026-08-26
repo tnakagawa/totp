@@ -22,7 +22,7 @@
         }
 
         .menu-toggle .navbar-toggler-icon {
-            filter: brightness(0) invert(1);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='3' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
         }
     </style>
 </head>
@@ -40,9 +40,14 @@
                             <span class="navbar-toggler-icon"></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><button id="add-account" class="dropdown-item" type="button">Add...</button></li>
-                            <li><button id="export-accounts" class="dropdown-item" type="button">Export...</button></li>
-                            <li><button id="import-accounts" class="dropdown-item" type="button">Import...</button></li>
+                            <li><button id="add-account" class="dropdown-item" type="button">Add</button></li>
+                            <li><button id="export-accounts" class="dropdown-item" type="button">Export</button></li>
+                            <li><button id="import-accounts" class="dropdown-item" type="button">Import</button></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><button id="delete-all-accounts" class="dropdown-item text-danger" type="button">Delete
+                                    All</button></li>
                         </ul>
                     </div>
                     <input id="import-accounts-input" class="d-none" type="file"
@@ -128,6 +133,25 @@
                 <div class="modal-footer">
                     <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">キャンセル</button>
                     <button id="confirm-delete" class="btn btn-danger" type="button">削除する</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="delete-all-modal" tabindex="-1" aria-labelledby="delete-all-modal-title"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="delete-all-modal-title" class="modal-title fs-5">すべてのアカウントを削除</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">登録されているすべてのアカウントを削除します。この操作は元に戻せません。よろしいですか？</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">キャンセル</button>
+                    <button id="confirm-delete-all" class="btn btn-danger" type="button">すべて削除する</button>
                 </div>
             </div>
         </div>

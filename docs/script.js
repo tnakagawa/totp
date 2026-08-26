@@ -13,6 +13,9 @@ window.addEventListener("load", () => {
     document.getElementById("delete-modal"),
   );
   const deleteAccountName = document.getElementById("delete-account-name");
+  const deleteAllModal = bootstrap.Modal.getOrCreateInstance(
+    document.getElementById("delete-all-modal"),
+  );
   const infoModal = bootstrap.Modal.getOrCreateInstance(
     document.getElementById("info-modal"),
   );
@@ -381,6 +384,11 @@ window.addEventListener("load", () => {
   document.getElementById("import-accounts").addEventListener("click", () => {
     importAccountsInput.click();
   });
+  document
+    .getElementById("delete-all-accounts")
+    .addEventListener("click", () => {
+      deleteAllModal.show();
+    });
   importAccountsInput.addEventListener("change", async () => {
     const file = importAccountsInput.files?.[0];
     if (!file) return;
@@ -429,6 +437,14 @@ window.addEventListener("load", () => {
     renderAccounts();
     deleteModal.hide();
   });
+  document
+    .getElementById("confirm-delete-all")
+    .addEventListener("click", () => {
+      accounts.length = 0;
+      localStorage.removeItem(STORAGE_KEY);
+      renderAccounts();
+      deleteAllModal.hide();
+    });
   offsetInput.addEventListener("change", updateCodes);
   loadAccounts();
   renderAccounts();
