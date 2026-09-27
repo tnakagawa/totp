@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#132238">
     <title>Secure OTP</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <script src="./otp.js"></script>
@@ -40,13 +41,17 @@
                             <span class="navbar-toggler-icon"></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><button id="add-account" class="dropdown-item" type="button">Add</button></li>
-                            <li><button id="export-accounts" class="dropdown-item" type="button">Export</button></li>
-                            <li><button id="import-accounts" class="dropdown-item" type="button">Import</button></li>
+                            <li><button id="add-account" class="dropdown-item" type="button"><i
+                                        class="bi bi-plus-lg me-2"></i>Add</button></li>
+                            <li><button id="export-accounts" class="dropdown-item" type="button"><i
+                                        class="bi bi-box-arrow-up me-2"></i>Export</button></li>
+                            <li><button id="import-accounts" class="dropdown-item" type="button"><i
+                                        class="bi bi-box-arrow-in-down me-2"></i>Import</button></li>
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
-                            <li><button id="delete-all-accounts" class="dropdown-item text-danger" type="button">Delete
+                            <li><button id="delete-all-accounts" class="dropdown-item text-danger" type="button"><i
+                                        class="bi bi-trash3 me-2"></i>Delete
                                     All</button></li>
                         </ul>
                     </div>
